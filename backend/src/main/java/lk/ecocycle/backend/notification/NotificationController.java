@@ -5,7 +5,9 @@ import lk.ecocycle.backend.common.ApiResponse;
 import lk.ecocycle.backend.notification.dto.NotificationResponse;
 import lk.ecocycle.backend.notification.dto.PreferencesRequest;
 import lk.ecocycle.backend.notification.dto.PreferencesResponse;
+import lk.ecocycle.backend.notification.dto.RegisterDeviceRequest;
 import lk.ecocycle.backend.notification.dto.ReminderRunResponse;
+import lk.ecocycle.backend.notification.dto.RemoveDeviceRequest;
 import lk.ecocycle.backend.notification.dto.UnreadCountResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -63,6 +65,20 @@ public class NotificationController {
     public ApiResponse<PreferencesResponse> updatePreferences(Authentication auth,
                                                               @Valid @RequestBody PreferencesRequest request) {
         return ApiResponse.ok("Settings saved", notificationService.updatePreferences(userId(auth), request));
+    }
+
+    // Mobile app: this phone wants push notifications
+    @PostMapping("/devices")
+    public ApiResponse<Void> registerDevice(Authentication auth, @Valid @RequestBody RegisterDeviceRequest request) {
+        notificationService.registerDevice(userId(auth), request);
+        return ApiResponse.ok("Phone registered", null);
+    }
+
+    // Mobile app, on logout: stop sending to this phone
+    @PostMapping("/devices/remove")
+    public ApiResponse<Void> removeDevice(Authentication auth, @Valid @RequestBody RemoveDeviceRequest request) {
+        notificationService.removeDevice(userId(auth), request.token());
+        return ApiResponse.ok("Phone removed", null);
     }
 
     // Admin: send tomorrow's collection reminders now instead of waiting for the evening

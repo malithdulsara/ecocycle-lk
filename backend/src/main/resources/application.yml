@@ -26,6 +26,10 @@ app:
         user-id: ${NOTIFYLK_USER_ID:}
         api-key: ${NOTIFYLK_API_KEY:}
         sender-id: ${NOTIFYLK_SENDER_ID:NotifyDEMO}
+    push:
+      # Push notifications to the mobile app through the Expo push service. false = only written to the log.
+      enabled: ${PUSH_ENABLED:true}
+      access-token: ${EXPO_ACCESS_TOKEN:}
     reminders:
       enabled: true
       # "Collection tomorrow" reminders: every day at 6 PM, Sri Lanka time (second minute hour day month weekday)
