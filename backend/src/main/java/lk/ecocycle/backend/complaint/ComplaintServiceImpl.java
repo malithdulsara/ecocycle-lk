@@ -8,6 +8,8 @@ import lk.ecocycle.backend.complaint.dto.ComplaintNoteRequest;
 import lk.ecocycle.backend.complaint.dto.ComplaintResponse;
 import lk.ecocycle.backend.complaint.dto.ComplaintTrackResponse;
 import lk.ecocycle.backend.complaint.dto.CreateComplaintRequest;
+import lk.ecocycle.backend.notification.NotificationService;
+import lk.ecocycle.backend.notification.NotificationType;
 import lk.ecocycle.backend.storage.FileStorageService;
 import lk.ecocycle.backend.user.Role;
 import lk.ecocycle.backend.user.User;
@@ -38,15 +40,18 @@ public class ComplaintServiceImpl implements ComplaintService {
     private final WardRepository wardRepository;
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
+    private final NotificationService notificationService;
 
     public ComplaintServiceImpl(ComplaintRepository complaintRepository,
                                 WardRepository wardRepository,
                                 UserRepository userRepository,
-                                FileStorageService fileStorageService) {
+                                FileStorageService fileStorageService,
+                                NotificationService notificationService) {
         this.complaintRepository = complaintRepository;
         this.wardRepository = wardRepository;
         this.userRepository = userRepository;
         this.fileStorageService = fileStorageService;
+        this.notificationService = notificationService;
     }
 
     // ---------- Household and guest ----------
@@ -142,7 +147,12 @@ public class ComplaintServiceImpl implements ComplaintService {
         // A complaint already being worked on stays "in progress" when it moves to another officer
         if (complaint.getStatus() == ComplaintStatus.OPEN) {
             complaint.setStatus(ComplaintStatus.ASSIGNED);
+            tellReporter(complaint, "Complaint " + complaint.getTrackingCode() + " is being handled",
+                    "A council officer is now looking into your complaint.");
         }
+        notificationService.notify(officer.getId(), NotificationType.NEW_TASK,
+                "Complaint " + complaint.getTrackingCode() + " assigned to you",
+                categoryText(complaint) + " in " + complaint.getWard().getName() + ".", "/complaints");
         return ComplaintResponse.from(complaint);
     }
 
@@ -154,6 +164,8 @@ public class ComplaintServiceImpl implements ComplaintService {
         requireStatus(complaint, Set.of(ComplaintStatus.ASSIGNED), "Only assigned complaints can be started");
         complaint.setStatus(ComplaintStatus.IN_PROGRESS);
         complaint.setStartedAt(Instant.now());
+        tellReporter(complaint, "Work started on complaint " + complaint.getTrackingCode(),
+                "The council team has started working on your complaint.");
         return ComplaintResponse.from(complaint);
     }
 
@@ -171,6 +183,7 @@ public class ComplaintServiceImpl implements ComplaintService {
         complaint.setStatus(ComplaintStatus.RESOLVED);
         complaint.setResolvedAt(now);
         complaint.setResolutionNote(request.note().trim());
+        tellReporter(complaint, "Complaint " + complaint.getTrackingCode() + " resolved", complaint.getResolutionNote());
         return ComplaintResponse.from(complaint);
     }
 
@@ -182,6 +195,7 @@ public class ComplaintServiceImpl implements ComplaintService {
         complaint.setStatus(ComplaintStatus.REJECTED);
         complaint.setResolvedAt(Instant.now());
         complaint.setResolutionNote(request.note().trim());
+        tellReporter(complaint, "Complaint " + complaint.getTrackingCode() + " closed", complaint.getResolutionNote());
         return ComplaintResponse.from(complaint);
     }
 
@@ -198,6 +212,16 @@ public class ComplaintServiceImpl implements ComplaintService {
     }
 
     // ---------- Helpers ----------
+
+    // A household gets a notification. A guest who left a phone number gets an SMS.
+    private void tellReporter(Complaint complaint, String title, String message) {
+        if (complaint.getReporter() != null) {
+            notificationService.notify(complaint.getReporter().getId(), NotificationType.COMPLAINT_UPDATE,
+                    title, message, "/my-complaints");
+        } else {
+            notificationService.sendSms(complaint.getReporterPhone(), title + ". " + message);
+        }
+    }
 
     private Complaint find(Long complaintId) {
         return complaintRepository.findWithDetailsById(complaintId)
@@ -234,6 +258,12 @@ public class ComplaintServiceImpl implements ComplaintService {
             code = builder.toString();
         } while (complaintRepository.existsByTrackingCode(code));
         return code;
+    }
+
+    // MISSED_PICKUP -> "Missed pickup"
+    private String categoryText(Complaint complaint) {
+        String text = complaint.getCategory().name().replace('_', ' ').toLowerCase(Locale.ROOT);
+        return Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 
     private String blankToNull(String value) {

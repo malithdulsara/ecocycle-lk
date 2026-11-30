@@ -3,6 +3,8 @@ package lk.ecocycle.backend.recycling;
 import lk.ecocycle.backend.common.CodeGenerator;
 import lk.ecocycle.backend.common.exception.BadRequestException;
 import lk.ecocycle.backend.common.exception.ResourceNotFoundException;
+import lk.ecocycle.backend.notification.NotificationService;
+import lk.ecocycle.backend.notification.NotificationType;
 import lk.ecocycle.backend.points.PointsService;
 import lk.ecocycle.backend.recycling.dto.DropOffItemRequest;
 import lk.ecocycle.backend.recycling.dto.DropOffItemResponse;
@@ -10,6 +12,7 @@ import lk.ecocycle.backend.recycling.dto.DropOffPreview;
 import lk.ecocycle.backend.recycling.dto.DropOffRequest;
 import lk.ecocycle.backend.recycling.dto.DropOffResponse;
 import lk.ecocycle.backend.recycling.dto.HouseholdLookup;
+import lk.ecocycle.backend.user.Role;
 import lk.ecocycle.backend.user.User;
 import lk.ecocycle.backend.user.UserRepository;
 import lk.ecocycle.backend.wastetype.WasteType;
@@ -49,6 +52,7 @@ public class DropOffServiceImpl implements DropOffService {
     private final WasteTypeRepository wasteTypeRepository;
     private final UserRepository userRepository;
     private final PointsService pointsService;
+    private final NotificationService notificationService;
 
     public DropOffServiceImpl(DropOffRepository dropOffRepository,
                               DropOffItemRepository itemRepository,
@@ -57,7 +61,8 @@ public class DropOffServiceImpl implements DropOffService {
                               CampaignRepository campaignRepository,
                               WasteTypeRepository wasteTypeRepository,
                               UserRepository userRepository,
-                              PointsService pointsService) {
+                              PointsService pointsService,
+                              NotificationService notificationService) {
         this.dropOffRepository = dropOffRepository;
         this.itemRepository = itemRepository;
         this.centreRepository = centreRepository;
@@ -66,6 +71,7 @@ public class DropOffServiceImpl implements DropOffService {
         this.wasteTypeRepository = wasteTypeRepository;
         this.userRepository = userRepository;
         this.pointsService = pointsService;
+        this.notificationService = notificationService;
     }
 
     // One material with its points worked out
@@ -133,6 +139,12 @@ public class DropOffServiceImpl implements DropOffService {
 
         if (dropOff.getStatus() == DropOffStatus.CREDITED) {
             pointsService.credit(dropOff);
+        } else {
+            List<Long> managers = userRepository.findByRoleAndEnabledTrueOrderByFullNameAsc(Role.RECYCLER_MANAGER)
+                    .stream().map(User::getId).toList();
+            notificationService.notifyAll(managers, NotificationType.NEW_TASK, "Drop-off to review",
+                    calc.household().getFullName() + " at " + centre.getName() + ": " + calc.reviewReason() + ".",
+                    "/rewards");
         }
         return toResponse(dropOffRepository.findWithDetailsById(dropOff.getId()).orElseThrow());
     }
@@ -173,6 +185,8 @@ public class DropOffServiceImpl implements DropOffService {
         }
         DropOff dropOff = findPending(dropOffId);
         markReviewed(dropOff, reviewerId, note, DropOffStatus.REJECTED);
+        notificationService.notify(dropOff.getHousehold().getId(), NotificationType.POINTS,
+                "Drop-off " + dropOff.getReceiptNumber() + " was not approved", dropOff.getReviewNote(), "/my-points");
         return toResponse(dropOff);
     }
 

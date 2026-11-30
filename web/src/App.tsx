@@ -17,6 +17,7 @@ import { MyAddressesPage } from './pages/addresses/MyAddressesPage';
 import { ComplaintsPage } from './pages/complaints/ComplaintsPage';
 import { MyComplaintsPage } from './pages/complaints/MyComplaintsPage';
 import { MyRoutePage } from './pages/driver/MyRoutePage';
+import { NotificationsPage } from './pages/notifications/NotificationsPage';
 import { DropOffsPage } from './pages/dropoffs/DropOffsPage';
 import { FleetMapPage } from './pages/fleet/FleetMapPage';
 import { TrucksRoutesPage } from './pages/fleet/TrucksRoutesPage';
@@ -48,6 +49,7 @@ const BUILT_PAGES = new Set([
   '/my-points',
   '/drop-offs',
   '/rewards',
+  '/notifications',
 ]);
 const placeholderPages = MENU_ITEMS.filter((item) => !BUILT_PAGES.has(item.path));
 
@@ -66,6 +68,7 @@ export default function App() {
             <Route element={<AppLayout />}>
               <Route index element={<DashboardPage />} />
               <Route path="unauthorized" element={<UnauthorizedPage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
 
               {/* Admin only */}
               <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>

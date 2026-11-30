@@ -1,5 +1,6 @@
 package lk.ecocycle.backend.config;
 
+import lk.ecocycle.backend.notification.NotificationDispatcher;
 import lk.ecocycle.backend.tracking.FleetBroadcaster;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
@@ -23,7 +24,8 @@ import java.util.Set;
 
 // WebSocket security.
 // CONNECT: the browser sends "Authorization: Bearer <access token>" as a STOMP header.
-// SUBSCRIBE: /topic/fleet is for staff only, /topic/wards/{id} for any logged-in user.
+// SUBSCRIBE: /topic/fleet is for staff only, /topic/wards/{id} for any logged-in user,
+// /user/queue/notifications for any logged-in user (each user only gets their own).
 @Component
 public class StompAuthInterceptor implements ChannelInterceptor {
 
@@ -82,6 +84,9 @@ public class StompAuthInterceptor implements ChannelInterceptor {
             return;
         }
         if (destination.matches(FleetBroadcaster.WARD_TOPIC_PREFIX + "\\d+")) {
+            return;
+        }
+        if (destination.equals("/user" + NotificationDispatcher.USER_QUEUE)) {
             return;
         }
         throw new AccessDeniedException("Unknown topic");

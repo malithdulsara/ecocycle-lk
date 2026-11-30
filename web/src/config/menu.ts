@@ -1,4 +1,5 @@
 import {
+  Bell,
   Building2,
   CalendarClock,
   CalendarDays,
@@ -37,6 +38,14 @@ export const MENU_ITEMS: MenuItem[] = [
     path: '/',
     description: 'Your overview',
     icon: LayoutDashboard,
+    section: 'Overview',
+    roles: ALL_ROLES,
+  },
+  {
+    label: 'Notifications',
+    path: '/notifications',
+    description: 'Updates and how we reach you',
+    icon: Bell,
     section: 'Overview',
     roles: ALL_ROLES,
   },
