@@ -4,6 +4,9 @@ import lk.ecocycle.backend.address.Address;
 import lk.ecocycle.backend.address.AddressRepository;
 import lk.ecocycle.backend.common.exception.BadRequestException;
 import lk.ecocycle.backend.common.exception.ResourceNotFoundException;
+import lk.ecocycle.backend.notification.NotificationFormats;
+import lk.ecocycle.backend.notification.NotificationService;
+import lk.ecocycle.backend.notification.NotificationType;
 import lk.ecocycle.backend.pickup.dto.ApprovePickupRequest;
 import lk.ecocycle.backend.pickup.dto.AssignDriverRequest;
 import lk.ecocycle.backend.pickup.dto.CreatePickupRequest;
@@ -23,6 +26,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 @Service
@@ -37,17 +41,20 @@ public class PickupServiceImpl implements PickupService {
     private final WasteTypeRepository wasteTypeRepository;
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
+    private final NotificationService notificationService;
 
     public PickupServiceImpl(PickupRequestRepository pickupRepository,
                              AddressRepository addressRepository,
                              WasteTypeRepository wasteTypeRepository,
                              UserRepository userRepository,
-                             FileStorageService fileStorageService) {
+                             FileStorageService fileStorageService,
+                             NotificationService notificationService) {
         this.pickupRepository = pickupRepository;
         this.addressRepository = addressRepository;
         this.wasteTypeRepository = wasteTypeRepository;
         this.userRepository = userRepository;
         this.fileStorageService = fileStorageService;
+        this.notificationService = notificationService;
     }
 
     // ---------- Household ----------
@@ -129,6 +136,8 @@ public class PickupServiceImpl implements PickupService {
         pickup.setStatus(PickupStatus.APPROVED);
         pickup.setScheduledDate(request.scheduledDate());
         pickup.setStaffNote(blankToNull(request.note()));
+        tellRequester(pickup, "Pickup approved", "Your " + wasteName(pickup) + " pickup will be collected on "
+                + NotificationFormats.date(pickup.getScheduledDate()) + ".");
         return PickupResponse.from(pickup);
     }
 
@@ -140,6 +149,8 @@ public class PickupServiceImpl implements PickupService {
                 "This request is already closed");
         pickup.setStatus(PickupStatus.REJECTED);
         pickup.setRejectionReason(request.reason().trim());
+        tellRequester(pickup, "Pickup request rejected", "Your " + wasteName(pickup) + " pickup was rejected: "
+                + pickup.getRejectionReason());
         return PickupResponse.from(pickup);
     }
 
@@ -157,6 +168,11 @@ public class PickupServiceImpl implements PickupService {
         }
         pickup.setAssignedDriver(driver);
         pickup.setStatus(PickupStatus.ASSIGNED);
+        String day = NotificationFormats.date(pickup.getScheduledDate());
+        tellRequester(pickup, "Driver assigned", driver.getFullName() + " will collect your " + wasteName(pickup)
+                + " on " + day + ".");
+        notificationService.notify(driver.getId(), NotificationType.NEW_TASK, "New pickup for " + day,
+                wasteName(pickup) + " at " + pickup.getAddressText() + ".", "/my-pickups");
         return PickupResponse.from(pickup);
     }
 
@@ -192,10 +208,21 @@ public class PickupServiceImpl implements PickupService {
         requireStatus(pickup, Set.of(PickupStatus.ASSIGNED), "Only assigned pickups can be completed");
         pickup.setStatus(PickupStatus.COMPLETED);
         pickup.setCompletedAt(Instant.now());
+        tellRequester(pickup, "Pickup completed", "Your " + wasteName(pickup) + " was collected. Thank you!");
         return PickupResponse.from(pickup);
     }
 
     // ---------- Helpers ----------
+
+    private void tellRequester(PickupRequest pickup, String title, String message) {
+        notificationService.notify(pickup.getRequester().getId(), NotificationType.PICKUP_UPDATE, title, message,
+                "/my-requests");
+    }
+
+    // "E-Waste" -> "e-waste", so it reads well inside a sentence
+    private String wasteName(PickupRequest pickup) {
+        return pickup.getWasteType().getName().toLowerCase(Locale.ROOT);
+    }
 
     private PickupRequest find(Long requestId) {
         return pickupRepository.findWithDetailsById(requestId)

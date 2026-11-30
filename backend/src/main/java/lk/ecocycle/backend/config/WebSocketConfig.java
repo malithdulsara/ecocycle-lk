@@ -26,9 +26,12 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        // Simple in-memory broker. Messages to /topic/... go to every subscriber.
-        registry.enableSimpleBroker("/topic");
+        // Simple in-memory broker. Messages to /topic/... go to every subscriber,
+        // messages to /queue/... are sent to one user (e.g. their notifications).
+        registry.enableSimpleBroker("/topic", "/queue");
         registry.setApplicationDestinationPrefixes("/app");
+        // The browser subscribes to "/user/queue/notifications" and gets only its own messages
+        registry.setUserDestinationPrefix("/user");
     }
 
     @Override

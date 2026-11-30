@@ -3,6 +3,8 @@ package lk.ecocycle.backend.points;
 import lk.ecocycle.backend.common.CodeGenerator;
 import lk.ecocycle.backend.common.exception.BadRequestException;
 import lk.ecocycle.backend.common.exception.ResourceNotFoundException;
+import lk.ecocycle.backend.notification.NotificationService;
+import lk.ecocycle.backend.notification.NotificationType;
 import lk.ecocycle.backend.points.dto.CardResponse;
 import lk.ecocycle.backend.points.dto.PointsSummary;
 import lk.ecocycle.backend.points.dto.TransactionResponse;
@@ -30,15 +32,18 @@ public class PointsServiceImpl implements PointsService {
     private final PointTransactionRepository transactionRepository;
     private final DropOffRepository dropOffRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public PointsServiceImpl(RecyclingCardRepository cardRepository,
                              PointTransactionRepository transactionRepository,
                              DropOffRepository dropOffRepository,
-                             UserRepository userRepository) {
+                             UserRepository userRepository,
+                             NotificationService notificationService) {
         this.cardRepository = cardRepository;
         this.transactionRepository = transactionRepository;
         this.dropOffRepository = dropOffRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     // ---------- Household ----------
@@ -106,6 +111,9 @@ public class PointsServiceImpl implements PointsService {
                 + " kg at " + dropOff.getCentre().getName());
         transaction.setDropOff(dropOff);
         transactionRepository.save(transaction);
+        notificationService.notify(dropOff.getHousehold().getId(), NotificationType.POINTS,
+                "You earned " + String.format("%,d", dropOff.getTotalPoints()) + " points",
+                transaction.getDescription() + ". Receipt " + dropOff.getReceiptNumber() + ".", "/my-points");
     }
 
     @Override

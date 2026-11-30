@@ -12,3 +12,32 @@ app:
   storage:
     # Uploaded photos are saved here (relative to where the backend runs). Not committed to git.
     upload-dir: ${UPLOAD_DIR:uploads}
+  notifications:
+    # Links in emails open this web app
+    web-url: ${WEB_URL:http://localhost:5173}
+    email:
+      # false = emails are only written to the log. To really send, set it to true and fill in spring.mail below.
+      enabled: ${EMAIL_ENABLED:false}
+      from: ${MAIL_FROM:EcoCycle LK <no-reply@ecocycle.lk>}
+    sms:
+      # log = SMS are only written to the log. notifylk = real SMS through notify.lk (needs the account details below).
+      provider: ${SMS_PROVIDER:log}
+      notify-lk:
+        user-id: ${NOTIFYLK_USER_ID:}
+        api-key: ${NOTIFYLK_API_KEY:}
+        sender-id: ${NOTIFYLK_SENDER_ID:NotifyDEMO}
+    reminders:
+      enabled: true
+      # "Collection tomorrow" reminders: every day at 6 PM, Sri Lanka time (second minute hour day month weekday)
+      cron: "0 0 18 * * *"
+
+# To send real emails (e.g. with a Gmail app password), add this under "spring:" above
+# and set EMAIL_ENABLED=true:
+#   mail:
+#     host: smtp.gmail.com
+#     port: 587
+#     username: ${MAIL_USERNAME}
+#     password: ${MAIL_PASSWORD}
+#     properties:
+#       mail.smtp.auth: true
+#       mail.smtp.starttls.enable: true

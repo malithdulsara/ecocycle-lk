@@ -6,6 +6,10 @@ import lk.ecocycle.backend.common.exception.BadRequestException;
 import lk.ecocycle.backend.common.exception.ResourceNotFoundException;
 import lk.ecocycle.backend.council.Council;
 import lk.ecocycle.backend.council.CouncilRepository;
+import lk.ecocycle.backend.notification.HouseholdAudience;
+import lk.ecocycle.backend.notification.NotificationFormats;
+import lk.ecocycle.backend.notification.NotificationService;
+import lk.ecocycle.backend.notification.NotificationType;
 import lk.ecocycle.backend.schedule.dto.ScheduleChangeRequest;
 import lk.ecocycle.backend.schedule.dto.ScheduleChangeResponse;
 import lk.ecocycle.backend.schedule.dto.ScheduleRequest;
@@ -44,19 +48,25 @@ public class ScheduleServiceImpl implements ScheduleService {
     private final CouncilRepository councilRepository;
     private final WasteTypeRepository wasteTypeRepository;
     private final AddressRepository addressRepository;
+    private final HouseholdAudience householdAudience;
+    private final NotificationService notificationService;
 
     public ScheduleServiceImpl(CollectionScheduleRepository scheduleRepository,
                                ScheduleChangeRepository changeRepository,
                                WardRepository wardRepository,
                                CouncilRepository councilRepository,
                                WasteTypeRepository wasteTypeRepository,
-                               AddressRepository addressRepository) {
+                               AddressRepository addressRepository,
+                               HouseholdAudience householdAudience,
+                               NotificationService notificationService) {
         this.scheduleRepository = scheduleRepository;
         this.changeRepository = changeRepository;
         this.wardRepository = wardRepository;
         this.councilRepository = councilRepository;
         this.wasteTypeRepository = wasteTypeRepository;
         this.addressRepository = addressRepository;
+        this.householdAudience = householdAudience;
+        this.notificationService = notificationService;
     }
 
     // ---------- Weekly schedules ----------
@@ -152,7 +162,23 @@ public class ScheduleServiceImpl implements ScheduleService {
         change.setChangeType(request.changeType());
         change.setNewDate(request.changeType() == ChangeType.RESCHEDULED ? request.newDate() : null);
         change.setReason(request.reason().trim());
-        return ScheduleChangeResponse.from(changeRepository.save(change));
+        changeRepository.save(change);
+        announce(change);
+        return ScheduleChangeResponse.from(change);
+    }
+
+    // Tells the households whose ward has a collection on that day
+    private void announce(ScheduleChange change) {
+        List<Long> wardIds = householdAudience.wardsInCouncil(change.getCouncil().getId()).stream()
+                .filter(wardId -> scheduleRepository.findByWardId(wardId).stream()
+                        .anyMatch(s -> s.getDayOfWeek() == change.getChangeDate().getDayOfWeek()))
+                .toList();
+        String day = NotificationFormats.date(change.getChangeDate());
+        String title = change.getChangeType() == ChangeType.CANCELLED
+                ? "No collection on " + day
+                : "Collection on " + day + " moved to " + NotificationFormats.date(change.getNewDate());
+        notificationService.notifyAll(householdAudience.livingIn(wardIds), NotificationType.SCHEDULE_CHANGE,
+                title, "Reason: " + change.getReason() + ".", "/my-schedule");
     }
 
     @Override
