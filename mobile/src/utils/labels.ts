@@ -4,6 +4,8 @@ import type { ComplaintCategory, ComplaintStatus } from '@/types/complaint';
 import type { NotificationType } from '@/types/notification';
 import type { PickupStatus } from '@/types/pickup';
 import type { DropOffStatus } from '@/types/recycling';
+import type { RouteStatus } from '@/types/tracking';
+import type { RouteIssueStatus, RouteIssueType } from '@/types/driver';
 import { colors } from '@/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -44,6 +46,31 @@ export const DROP_OFF_STATUS: Record<DropOffStatus, BadgeStyle> = {
   REJECTED: { label: 'Not approved', ...RED },
 };
 
+export const ROUTE_STATUS: Record<RouteStatus, BadgeStyle> = {
+  PLANNED: { label: 'Planned', ...GREY },
+  IN_PROGRESS: { label: 'In progress', ...BLUE },
+  COMPLETED: { label: 'Finished', ...GREEN },
+};
+
+export const ISSUE_STATUS: Record<RouteIssueStatus, BadgeStyle> = {
+  OPEN: { label: 'Waiting for the council', ...AMBER },
+  RESOLVED: { label: 'Resolved', ...GREEN },
+};
+
+export const ISSUE_TYPES: { value: RouteIssueType; label: string; icon: IconName }[] = [
+  { value: 'TRUCK_BREAKDOWN', label: 'Truck breakdown', icon: 'construct' },
+  { value: 'ROAD_BLOCKED', label: 'Road blocked', icon: 'remove-circle' },
+  { value: 'NO_ACCESS', label: 'Cannot reach the place', icon: 'lock-closed' },
+  { value: 'BIN_OVERFLOWING', label: 'Too much waste', icon: 'trash' },
+  { value: 'WRONG_WASTE', label: 'Wrong or mixed waste', icon: 'git-merge' },
+  { value: 'ILLEGAL_DUMPING', label: 'Illegal dumping', icon: 'warning' },
+  { value: 'OTHER', label: 'Other', icon: 'ellipsis-horizontal-circle' },
+];
+
+export function issueTypeLabel(type: RouteIssueType): string {
+  return ISSUE_TYPES.find((t) => t.value === type)?.label ?? type;
+}
+
 export const COMPLAINT_CATEGORY_LABELS: Record<ComplaintCategory, string> = {
   MISSED_PICKUP: 'Missed pickup',
   OVERFLOWING_BIN: 'Overflowing bin',
@@ -80,6 +107,10 @@ const APP_SCREENS: Record<string, string> = {
   '/my-requests': '/requests',
   '/my-complaints': '/complaints',
   '/my-points': '/points',
+  // Driver
+  '/my-route': '/route',
+  '/my-pickups': '/stops',
+  '/my-issues': '/issues',
 };
 
 export function appScreenFor(link: string | null): string | null {
