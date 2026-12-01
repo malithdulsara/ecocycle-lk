@@ -19,7 +19,7 @@ public interface RouteService {
 
     // ----- Driver -----
 
-    // The driver's routes for today
+    // The driver's routes for today, plus a route from an earlier day that is still in progress
     List<RouteResponse> getMyToday(Long driverId);
 
     RouteResponse start(Long driverId, Long routeId);

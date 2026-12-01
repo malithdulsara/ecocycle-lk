@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { AuthProvider } from './auth/AuthProvider';
 import { ProtectedRoute } from './auth/ProtectedRoute';
@@ -26,6 +26,7 @@ import { MyPickupRequestsPage } from './pages/pickups/MyPickupRequestsPage';
 import { PickupRequestsPage } from './pages/pickups/PickupRequestsPage';
 import { MyPointsPage } from './pages/points/MyPointsPage';
 import { RewardsAdminPage } from './pages/rewards/RewardsAdminPage';
+import { RouteIssuesPage } from './pages/routeIssues/RouteIssuesPage';
 import { MySchedulePage } from './pages/schedules/MySchedulePage';
 import { SchedulesPage } from './pages/schedules/SchedulesPage';
 import { UnauthorizedPage } from './pages/UnauthorizedPage';
@@ -45,6 +46,7 @@ const BUILT_PAGES = new Set([
   '/my-complaints',
   '/trucks',
   '/fleet',
+  '/route-issues',
   '/my-route',
   '/my-points',
   '/drop-offs',
@@ -84,6 +86,7 @@ export default function App() {
                 <Route path="/complaints" element={<ComplaintsPage />} />
                 <Route path="/trucks" element={<TrucksRoutesPage />} />
                 <Route path="/fleet" element={<FleetMapPage />} />
+                <Route path="/route-issues" element={<RouteIssuesPage />} />
               </Route>
 
               {/* Household */}
@@ -99,6 +102,8 @@ export default function App() {
               <Route element={<ProtectedRoute allowedRoles={['DRIVER']} />}>
                 <Route path="/my-pickups" element={<DriverPickupsPage />} />
                 <Route path="/my-route" element={<MyRoutePage />} />
+                {/* Drivers see their reports in the mobile app. Notification links open My route on the web. */}
+                <Route path="/my-issues" element={<Navigate to="/my-route" replace />} />
               </Route>
 
               {/* Centre operator */}

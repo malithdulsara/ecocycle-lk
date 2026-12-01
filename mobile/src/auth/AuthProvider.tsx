@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { authApi } from '@/api/authApi';
 import { setSessionExpiredHandler } from '@/api/client';
 import { unregisterPush } from '@/notifications/push';
+import { stopTracking } from '@/tracking/routeTracking';
 import type { User } from '@/types/api';
 import { AuthContext } from './AuthContext';
 import { tokenStorage } from './tokenStorage';
 
-// This app is only for households. Drivers get their own screens in Step 14.
-const APP_ROLE = 'HOUSEHOLD';
+// Households and drivers use this app. Other staff use the web portal.
+const APP_ROLES = new Set(['HOUSEHOLD', 'DRIVER']);
 
 // Keeps the logged-in user for the whole app
 export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
@@ -21,7 +22,12 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       .load()
       .then(async () => {
         if (tokenStorage.getAccessToken()) {
-          setUser(await authApi.getMe());
+          const me = await authApi.getMe();
+          if (APP_ROLES.has(me.role)) {
+            setUser(me);
+          } else {
+            await tokenStorage.clear();
+          }
         }
       })
       .catch(() => tokenStorage.clear())
@@ -30,9 +36,9 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
 
   const login = useCallback(async (email: string, password: string) => {
     const auth = await authApi.login(email.trim(), password);
-    if (auth.user.role !== APP_ROLE) {
+    if (!APP_ROLES.has(auth.user.role)) {
       await authApi.logout(auth.refreshToken).catch(() => undefined);
-      throw new Error('This app is for households. Staff please use the web portal.');
+      throw new Error('This app is for households and drivers. Other staff please use the web portal.');
     }
     await tokenStorage.save(auth.accessToken, auth.refreshToken);
     setUser(auth.user);
@@ -41,6 +47,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const logout = useCallback(async () => {
     const refreshToken = tokenStorage.getRefreshToken();
     try {
+      await stopTracking();
       await unregisterPush();
       if (refreshToken) {
         await authApi.logout(refreshToken);

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -99,7 +100,13 @@ public class RouteServiceImpl implements RouteService {
     @Override
     @Transactional(readOnly = true)
     public List<RouteResponse> getMyToday(Long driverId) {
-        return routeRepository.findByDriverIdAndRouteDateOrderByIdAsc(driverId, today()).stream()
+        List<CollectionRoute> routes = new ArrayList<>(
+                routeRepository.findByDriverIdAndRouteDateOrderByIdAsc(driverId, today()));
+        // A route from an earlier day that was never finished comes first, so the driver can finish it
+        routeRepository.findFirstByDriverIdAndStatus(driverId, RouteStatus.IN_PROGRESS)
+                .filter(active -> routes.stream().noneMatch(r -> r.getId().equals(active.getId())))
+                .ifPresent(active -> routes.addFirst(active));
+        return routes.stream()
                 .map(RouteResponse::from)
                 .toList();
     }

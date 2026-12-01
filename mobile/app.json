@@ -34,10 +34,14 @@
           "cameraPermission": "EcoCycle LK needs the camera to take a picture of the waste."
         }
       ],
-      [
+            [
         "expo-location",
         {
-          "locationWhenInUsePermission": "EcoCycle LK uses your location to mark where a complaint is."
+          "locationWhenInUsePermission": "EcoCycle LK uses your location to mark where a complaint is, and to show the council where the truck is during a route.",
+          "locationAlwaysAndWhenInUsePermission": "Drivers: EcoCycle LK shares the truck's location with the council while your route is in progress, even when the phone is locked.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [
