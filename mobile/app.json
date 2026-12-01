@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "EcoCycle LK",
+    "slug": "ecocycle-lk",
+    "scheme": "ecocycle",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "lk.ecocycle.app"
+    },
+    "android": {
+      "package": "lk.ecocycle.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#ECFDF5",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "EcoCycle LK needs your photos to attach a picture to a pickup request or complaint.",
+          "cameraPermission": "EcoCycle LK needs the camera to take a picture of the waste."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "EcoCycle LK uses your location to mark where a complaint is."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#059669"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

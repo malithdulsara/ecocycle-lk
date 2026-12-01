@@ -3,6 +3,7 @@ package lk.ecocycle.backend.notification;
 import lk.ecocycle.backend.notification.dto.NotificationResponse;
 import lk.ecocycle.backend.notification.dto.PreferencesRequest;
 import lk.ecocycle.backend.notification.dto.PreferencesResponse;
+import lk.ecocycle.backend.notification.dto.RegisterDeviceRequest;
 
 import java.util.Collection;
 import java.util.List;
@@ -35,4 +36,12 @@ public interface NotificationService {
     PreferencesResponse getPreferences(Long userId);
 
     PreferencesResponse updatePreferences(Long userId, PreferencesRequest request);
+
+    // ----- Mobile app push -----
+
+    // Saves the phone's push token (or moves it to this user if someone else used the phone before)
+    void registerDevice(Long userId, RegisterDeviceRequest request);
+
+    // On logout: the phone stops getting this user's notifications
+    void removeDevice(Long userId, String token);
 }

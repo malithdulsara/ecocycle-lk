@@ -1,6 +1,7 @@
 package lk.ecocycle.backend.notification;
 
 import lk.ecocycle.backend.notification.channel.EmailSender;
+import lk.ecocycle.backend.notification.channel.PushSender;
 import lk.ecocycle.backend.notification.channel.SmsSender;
 import lk.ecocycle.backend.notification.dto.NotificationResponse;
 import lk.ecocycle.backend.user.User;
@@ -13,12 +14,13 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-// Sends the copies of a saved notification: live to the open browser, then email and SMS.
+// Sends the copies of a saved notification: live to the open browser, push to the mobile app, then email and SMS.
 // Runs in the background after the transaction commits, so a slow email server or a failed SMS
 // never slows down or undoes the action that caused the notification.
 @Component
@@ -34,6 +36,8 @@ public class NotificationDispatcher {
     private final SimpMessagingTemplate messagingTemplate;
     private final EmailSender emailSender;
     private final SmsSender smsSender;
+    private final PushDeviceRepository deviceRepository;
+    private final PushSender pushSender;
     private final NotificationProperties properties;
 
     public NotificationDispatcher(NotificationRepository notificationRepository,
@@ -41,12 +45,16 @@ public class NotificationDispatcher {
                                   SimpMessagingTemplate messagingTemplate,
                                   EmailSender emailSender,
                                   SmsSender smsSender,
+                                  PushDeviceRepository deviceRepository,
+                                  PushSender pushSender,
                                   NotificationProperties properties) {
         this.notificationRepository = notificationRepository;
         this.preferenceRepository = preferenceRepository;
         this.messagingTemplate = messagingTemplate;
         this.emailSender = emailSender;
         this.smsSender = smsSender;
+        this.deviceRepository = deviceRepository;
+        this.pushSender = pushSender;
         this.properties = properties;
     }
 
@@ -70,6 +78,7 @@ public class NotificationDispatcher {
                 sendSms(user.getPhone(), notification.getTitle() + ". " + notification.getMessage());
             }
         }
+        sendPush(notifications);
     }
 
     @Async
@@ -84,6 +93,25 @@ public class NotificationDispatcher {
                     NotificationResponse.from(notification));
         } catch (RuntimeException e) {
             log.warn("Live notification {} failed: {}", notification.getId(), e.getMessage());
+        }
+    }
+
+    // Every phone of every user, in one go (a schedule change can reach thousands of households)
+    private void sendPush(List<Notification> notifications) {
+        try {
+            Map<Long, List<PushDevice>> devices = deviceRepository
+                    .findByUserIdIn(notifications.stream().map(n -> n.getUser().getId()).distinct().toList()).stream()
+                    .collect(Collectors.groupingBy(PushDevice::getUserId));
+            List<PushSender.Message> messages = new ArrayList<>();
+            for (Notification notification : notifications) {
+                for (PushDevice device : devices.getOrDefault(notification.getUser().getId(), List.of())) {
+                    messages.add(new PushSender.Message(device.getToken(), notification.getTitle(),
+                            notification.getMessage(), notification.getLink()));
+                }
+            }
+            pushSender.send(messages);
+        } catch (RuntimeException e) {
+            log.warn("Push notifications failed: {}", e.getMessage());
         }
     }
 

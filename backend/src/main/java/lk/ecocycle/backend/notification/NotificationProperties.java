@@ -8,6 +8,7 @@ public record NotificationProperties(
         String webUrl,       // links in emails point here, e.g. http://localhost:5173
         Email email,
         Sms sms,
+        Push push,
         Reminders reminders
 ) {
     // enabled = false: emails are only written to the log
@@ -19,6 +20,11 @@ public record NotificationProperties(
     }
 
     public record NotifyLk(String userId, String apiKey, String senderId) {
+    }
+
+    // Push notifications to the mobile app through Expo. enabled = false: only written to the log.
+    // accessToken is only needed if you turn on "enhanced push security" in your Expo account.
+    public record Push(boolean enabled, String accessToken) {
     }
 
     // cron = when the "collection tomorrow" reminders go out (Sri Lanka time)

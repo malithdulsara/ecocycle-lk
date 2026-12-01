@@ -4,6 +4,7 @@ import lk.ecocycle.backend.common.exception.ResourceNotFoundException;
 import lk.ecocycle.backend.notification.dto.NotificationResponse;
 import lk.ecocycle.backend.notification.dto.PreferencesRequest;
 import lk.ecocycle.backend.notification.dto.PreferencesResponse;
+import lk.ecocycle.backend.notification.dto.RegisterDeviceRequest;
 import lk.ecocycle.backend.user.User;
 import lk.ecocycle.backend.user.UserRepository;
 import org.springframework.context.ApplicationEventPublisher;
@@ -24,15 +25,18 @@ public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;
     private final NotificationPreferenceRepository preferenceRepository;
     private final UserRepository userRepository;
+    private final PushDeviceRepository deviceRepository;
     private final ApplicationEventPublisher events;
 
     public NotificationServiceImpl(NotificationRepository notificationRepository,
                                    NotificationPreferenceRepository preferenceRepository,
                                    UserRepository userRepository,
+                                   PushDeviceRepository deviceRepository,
                                    ApplicationEventPublisher events) {
         this.notificationRepository = notificationRepository;
         this.preferenceRepository = preferenceRepository;
         this.userRepository = userRepository;
+        this.deviceRepository = deviceRepository;
         this.events = events;
     }
 
@@ -116,6 +120,21 @@ public class NotificationServiceImpl implements NotificationService {
         preference.setSmsEnabled(request.smsEnabled());
         preference.setCollectionReminders(request.collectionReminders());
         return toResponse(preferenceRepository.save(preference), user);
+    }
+
+    // ---------- Mobile app push ----------
+
+    @Override
+    public void registerDevice(Long userId, RegisterDeviceRequest request) {
+        PushDevice device = deviceRepository.findByToken(request.token())
+                .orElseGet(() -> new PushDevice(request.token()));
+        device.seen(userId, request.platform());
+        deviceRepository.save(device);
+    }
+
+    @Override
+    public void removeDevice(Long userId, String token) {
+        deviceRepository.deleteByUserIdAndToken(userId, token);
     }
 
     // ---------- Helpers ----------
