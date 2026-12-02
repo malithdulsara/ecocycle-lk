@@ -52,6 +52,7 @@ function RootNavigator() {
         <Stack.Screen name="truck-map" options={{ title: 'Truck near you' }} />
         <Stack.Screen name="rewards" options={{ title: 'Rewards' }} />
         <Stack.Screen name="receipts" options={{ title: 'Receipts' }} />
+        <Stack.Screen name="classify" options={{ title: 'What bin does it go in?' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={driver}>

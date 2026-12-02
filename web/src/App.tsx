@@ -7,6 +7,7 @@ import { AppLayout } from './layouts/AppLayout';
 import { CouncilWardsPage } from './pages/admin/CouncilWardsPage';
 import { CouncilsPage } from './pages/admin/CouncilsPage';
 import { UsersPage } from './pages/admin/UsersPage';
+import { ClassificationsPage } from './pages/classifications/ClassificationsPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
@@ -36,6 +37,7 @@ const BUILT_PAGES = new Set([
   '/',
   '/admin/councils',
   '/admin/users',
+  '/admin/ai',
   '/schedules',
   '/my-schedule',
   '/requests',
@@ -77,6 +79,7 @@ export default function App() {
                 <Route path="/admin/councils" element={<CouncilsPage />} />
                 <Route path="/admin/councils/:councilId" element={<CouncilWardsPage />} />
                 <Route path="/admin/users" element={<UsersPage />} />
+                <Route path="/admin/ai" element={<ClassificationsPage />} />
               </Route>
 
               {/* Council officer + admin */}

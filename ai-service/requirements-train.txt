@@ -1,0 +1,6 @@
+# Only for training a new model (training/train.py). Google Colab already has torch and torchvision.
+torch
+torchvision
+onnx
+onnxruntime
+kagglehub

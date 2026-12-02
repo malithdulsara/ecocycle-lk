@@ -118,6 +118,18 @@ export default function HomeScreen() {
         </Card>
       )}
 
+        {/* Camera button for the AI waste check (SRS UI-02) */}
+      <Pressable style={({ pressed }) => [styles.scan, pressed && styles.pressed]} onPress={() => router.push('/classify')}>
+        <View style={styles.scanIcon}>
+          <Ionicons name="camera" size={26} color={colors.white} />
+        </View>
+        <View style={styles.flex}>
+          <Text style={styles.scanTitle}>Which bin does it go in?</Text>
+          <Text style={styles.scanText}>Take a photo and the AI tells you</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.brand700} />
+      </Pressable>
+
       <View style={styles.grid}>
         {ACTIONS.map((action) => (
           <Pressable
@@ -148,6 +160,10 @@ const styles = StyleSheet.create({
   truckOn: { backgroundColor: colors.sky50 },
   truckOff: { backgroundColor: colors.slate100 },
   flex: { flex: 1, gap: 2 },
+  scan: {flexDirection: 'row',alignItems: 'center',gap: 14,backgroundColor: colors.brand50,borderRadius: radius.lg,borderWidth: 1,borderColor: colors.brand100,padding: 16,},
+  scanIcon: {width: 48,height: 48,borderRadius: radius.md,alignItems: 'center',justifyContent: 'center',backgroundColor: colors.brand600,},
+  scanTitle: { fontSize: 16, fontWeight: '700', color: colors.brand800 },
+  scanText: { fontSize: 13, color: colors.brand700 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   action: {
     flexBasis: '47%',
