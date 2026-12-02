@@ -9,6 +9,14 @@ spring:
       max-request-size: 6MB
 
 app:
+  ai:
+    # The Python AI service (ai-service folder). Start it with: uvicorn app.main:app --port 8000
+    url: ${AI_SERVICE_URL:http://localhost:8000}
+    # Only needed if you set AI_API_KEY when starting the AI service (the two must match)
+    api-key: ${AI_API_KEY:}
+    timeout-seconds: 15
+    # Below 60% the app says "not sure" and asks the user to choose (SRS FR-AI-05)
+    uncertain-below: 0.6
   storage:
     # Uploaded photos are saved here (relative to where the backend runs). Not committed to git.
     upload-dir: ${UPLOAD_DIR:uploads}

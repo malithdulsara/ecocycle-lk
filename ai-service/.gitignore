@@ -1,0 +1,6 @@
+# Trained models are big: they are not stored in git (train one with training/train.py)
+models/*
+!models/.gitkeep
+
+# Photos for training
+data/

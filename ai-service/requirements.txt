@@ -1,0 +1,7 @@
+# The AI service (run with: uvicorn app.main:app --port 8000)
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+python-multipart==0.0.34
+onnxruntime==1.32.0
+pillow==13.0.0
+numpy==2.5.5
