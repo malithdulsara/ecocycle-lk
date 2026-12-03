@@ -8,6 +8,7 @@ import { AppButton } from '@/components/AppButton';
 import { Badge } from '@/components/Badge';
 import { Card } from '@/components/Card';
 import { LeafletMap, type MapMarker } from '@/components/LeafletMap';
+import { RouteStopsList } from '@/components/RouteStopsList';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorBox, Loading } from '@/components/States';
 import { useApiData } from '@/hooks/useApiData';
@@ -142,6 +143,8 @@ export default function RouteScreen() {
               />
             </View>
           )}
+          {/* Step 16: the optimized stop order, when the route came from a route plan */}
+          {route.status !== 'COMPLETED' && <RouteStopsList routeId={route.id} inProgress={route.status === 'IN_PROGRESS'} />}
         </Card>
       ))}
 
@@ -161,6 +164,8 @@ export default function RouteScreen() {
 function SharingCard({ tracking, pickups }: Readonly<{ tracking: TrackingStatus; pickups: PickupRequest[] }>) {
   useTick(5000);
   const secondsAgo = tracking.lastSentAt === null ? null : Math.round((Date.now() - tracking.lastSentAt) / 1000);
+  const pointsText = tracking.sentCount === 1 ? '1 point' : `${tracking.sentCount} points`;
+  const sentText = secondsAgo === null ? 'Waiting for GPS...' : `Last sent ${secondsAgo} s ago · ${pointsText}`;
 
   const markers: MapMarker[] = pickups.map((p) => ({
     id: `pickup-${p.id}`,
@@ -181,9 +186,7 @@ function SharingCard({ tracking, pickups }: Readonly<{ tracking: TrackingStatus;
         </View>
         <View style={styles.flex}>
           <Text style={styles.sharingTitle}>Sharing your location</Text>
-          <Text style={styles.muted}>
-            {secondsAgo === null ? 'Waiting for GPS...' : `Last sent ${secondsAgo} s ago · ${tracking.sentCount} point${tracking.sentCount === 1 ? '' : 's'}`}
-          </Text>
+          <Text style={styles.muted}>{sentText}</Text>
         </View>
       </View>
       {tracking.error && <Text style={styles.error}>{tracking.error}</Text>}

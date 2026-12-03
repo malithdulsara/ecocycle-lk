@@ -68,3 +68,15 @@ export interface LocationUpdate {
   speedKmh: number | null;
   heading: number | null;
 }
+// Step 16: one stop of a route in the optimized order
+export interface RouteStop {
+  id: number;
+  sequence: number;
+  stopType: 'POINT' | 'PICKUP';
+  name: string;
+  latitude: number;
+  longitude: number;
+  loadKg: number;
+  pickupRequestId: number | null;
+  completedAt: string | null;
+}

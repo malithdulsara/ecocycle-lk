@@ -5,6 +5,7 @@ import { getErrorMessage } from '../../api/client';
 import { truckApi } from '../../api/truckApi';
 import { EmptyState } from '../../components/EmptyState';
 import { LocationMap } from '../../components/map/LocationMap';
+import { RouteStopsList } from '../../components/routing/RouteStopsList';
 import { RouteStatusBadge } from '../../components/tracking/RouteStatusBadge';
 import { PageLoader } from '../../components/Spinner';
 import { Button } from '../../components/ui/Button';
@@ -111,6 +112,10 @@ export function MyRoutePage() {
                   </Button>
                 )}
               </div>
+              {/* Step 16: the optimized stop order, when the route came from a route plan */}
+              {route.status !== 'COMPLETED' && (
+                <RouteStopsList routeId={route.id} inProgress={route.status === 'IN_PROGRESS'} />
+              )}
             </div>
           ))}
         </div>

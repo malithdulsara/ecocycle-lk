@@ -28,6 +28,8 @@ import { PickupRequestsPage } from './pages/pickups/PickupRequestsPage';
 import { MyPointsPage } from './pages/points/MyPointsPage';
 import { RewardsAdminPage } from './pages/rewards/RewardsAdminPage';
 import { RouteIssuesPage } from './pages/routeIssues/RouteIssuesPage';
+import { PlanDetailPage } from './pages/routing/PlanDetailPage';
+import { RouteOptimizationPage } from './pages/routing/RouteOptimizationPage';
 import { MySchedulePage } from './pages/schedules/MySchedulePage';
 import { SchedulesPage } from './pages/schedules/SchedulesPage';
 import { UnauthorizedPage } from './pages/UnauthorizedPage';
@@ -49,6 +51,7 @@ const BUILT_PAGES = new Set([
   '/trucks',
   '/fleet',
   '/route-issues',
+  '/route-optimization',
   '/my-route',
   '/my-points',
   '/drop-offs',
@@ -90,6 +93,8 @@ export default function App() {
                 <Route path="/trucks" element={<TrucksRoutesPage />} />
                 <Route path="/fleet" element={<FleetMapPage />} />
                 <Route path="/route-issues" element={<RouteIssuesPage />} />
+                <Route path="/route-optimization" element={<RouteOptimizationPage />} />
+                <Route path="/route-optimization/:planId" element={<PlanDetailPage />} />
               </Route>
 
               {/* Household */}
