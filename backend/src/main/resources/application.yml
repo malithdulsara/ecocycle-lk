@@ -17,6 +17,16 @@ app:
     timeout-seconds: 15
     # Below 60% the app says "not sure" and asks the user to choose (SRS FR-AI-05)
     uncertain-below: 0.6
+  routing:
+    # Step 16: route optimization (Google OR-Tools, runs inside the backend)
+    # Distances are straight lines x road-factor (no road map needed). Times use the average speed.
+    average-speed-kmh: 20
+    road-factor: 1.3
+    service-minutes-per-stop: 3
+    # Expected load of one special pickup
+    pickup-load-kg: 100
+    # The optimizer searches for better routes for this long (SRS: under 60 s for 500 stops)
+    time-limit-seconds: 15
   storage:
     # Uploaded photos are saved here (relative to where the backend runs). Not committed to git.
     upload-dir: ${UPLOAD_DIR:uploads}

@@ -1,6 +1,6 @@
 import { api } from './client';
 import type { ApiResponse } from '@/types/api';
-import type { CollectionRoute, CreateRouteIssueRequest, LocationUpdate, RouteIssue } from '@/types/driver';
+import type { CollectionRoute, CreateRouteIssueRequest, LocationUpdate, RouteIssue, RouteStop } from '@/types/driver';
 import type { PickupRequest } from '@/types/pickup';
 
 // Everything the driver app reads and sends (photos go through fileApi in householdApi.ts)
@@ -20,6 +20,12 @@ export const routeApi = {
   getMyToday: () => get<CollectionRoute[]>('/routes/my'),
   start: (id: number) => post<CollectionRoute>(`/routes/${id}/start`),
   finish: (id: number) => post<CollectionRoute>(`/routes/${id}/finish`),
+};
+
+// Step 16: the stops of a route in the optimized order (empty if the route was planned without stops)
+export const routeStopApi = {
+  getStops: (routeId: number) => get<RouteStop[]>(`/routes/${routeId}/stops`),
+  complete: (routeId: number, stopId: number) => post<RouteStop>(`/routes/${routeId}/stops/${stopId}/complete`),
 };
 
 export const driverPickupApi = {

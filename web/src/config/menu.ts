@@ -17,6 +17,7 @@ import {
   TriangleAlert,
   Truck,
   Users,
+  Waypoints,
   type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '../types/api';
@@ -142,6 +143,14 @@ export const MENU_ITEMS: MenuItem[] = [
     path: '/trucks',
     description: 'Trucks and daily routes for each ward',
     icon: Truck,
+    section: 'Operations',
+    roles: ['COUNCIL_OFFICER', 'ADMIN'],
+  },
+  {
+    label: 'Route optimization',
+    path: '/route-optimization',
+    description: 'Shortest daily routes for each truck',
+    icon: Waypoints,
     section: 'Operations',
     roles: ['COUNCIL_OFFICER', 'ADMIN'],
   },
