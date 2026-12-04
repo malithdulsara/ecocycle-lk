@@ -27,6 +27,12 @@ app:
     pickup-load-kg: 100
     # The optimizer searches for better routes for this long (SRS: under 60 s for 500 stops)
     time-limit-seconds: 15
+  analytics:
+    # Step 17: analytics dashboard
+    # Fuel estimate = km driven / km-per-litre (a loaded garbage truck in town)
+    km-per-litre: 3.5
+    # The longest period one dashboard / report can cover
+    max-range-days: 366
   storage:
     # Uploaded photos are saved here (relative to where the backend runs). Not committed to git.
     upload-dir: ${UPLOAD_DIR:uploads}

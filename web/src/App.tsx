@@ -7,6 +7,7 @@ import { AppLayout } from './layouts/AppLayout';
 import { CouncilWardsPage } from './pages/admin/CouncilWardsPage';
 import { CouncilsPage } from './pages/admin/CouncilsPage';
 import { UsersPage } from './pages/admin/UsersPage';
+import { AnalyticsPage } from './pages/analytics/AnalyticsPage';
 import { ClassificationsPage } from './pages/classifications/ClassificationsPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -57,6 +58,7 @@ const BUILT_PAGES = new Set([
   '/drop-offs',
   '/rewards',
   '/notifications',
+  '/analytics',
 ]);
 const placeholderPages = MENU_ITEMS.filter((item) => !BUILT_PAGES.has(item.path));
 
@@ -95,6 +97,11 @@ export default function App() {
                 <Route path="/route-issues" element={<RouteIssuesPage />} />
                 <Route path="/route-optimization" element={<RouteOptimizationPage />} />
                 <Route path="/route-optimization/:planId" element={<PlanDetailPage />} />
+              </Route>
+
+              {/* Council officer + recycler manager + admin */}
+              <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'COUNCIL_OFFICER', 'RECYCLER_MANAGER']} />}>
+                <Route path="/analytics" element={<AnalyticsPage />} />
               </Route>
 
               {/* Household */}

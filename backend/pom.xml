@@ -121,6 +121,12 @@
             <artifactId>ortools-java</artifactId>
             <version>9.15.6755</version>
         </dependency>
+        <!-- OpenPDF: writes the analytics reports as PDF (Step 17) -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>3.0.7</version>
+        </dependency>
 	</dependencies>
 
 	<build>
